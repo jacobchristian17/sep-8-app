@@ -1,3 +1,5 @@
+import axios from "axios";
+
 /**
  * A class representing a service that processes the data for match schedule
  * and generates leaderboard.
@@ -36,14 +38,18 @@ class LeagueService {
      * 
      * @param {Array} matches List of matches.
      */    
-    setMatches(matches) {}
+    setMatches(matches) {
+        this.matches = matches;
+    }
 
     /**
      * Returns the full list of matches.
      * 
      * @returns {Array} List of matches.
      */
-    getMatches() {}
+    getMatches() {
+        return this.matches;
+    }
 
     /**
      * Returns the leaderboard in a form of a list of JSON objecs.
@@ -65,9 +71,13 @@ class LeagueService {
     /**
      * Asynchronic function to fetch the data from the server and set the matches.
      */
-    async fetchData() {
-        const matches = [] //TODO: replace this with the correct matches.
-        this.setMatches(matches); 
+    async fetchData(token) {
+        const response = await axios.get("http://localhost:3001/api/v1/getAllMatches", {
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        })
+        this.setMatches(response.data.matches); 
     }    
 }
 

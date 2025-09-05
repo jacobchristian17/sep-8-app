@@ -7,12 +7,19 @@ import ErrorNotFound from './pages/error_not_found';
 function App() {
 
   return (
+    <>
+    <nav>
+      
+    </nav>
+
+
     <Routes>
       <Route path="/" element={<Schedule />} />
       <Route path="/schedule" element={<Schedule />} />
       <Route path="/leaderboard" element={<Leaderboard />} />
       <Route path="*" element={<ErrorNotFound />} />
     </Routes>
+    </>
   );
 }
 
