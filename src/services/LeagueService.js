@@ -10,8 +10,8 @@ import axios from "axios";
  *       ADDITIONALLY, MAKE SURE THAT ALL LIBRARIES USED IN THIS FILE FILE ARE COMPATIBLE WITH PURE JAVASCRIPT
  * 
  */
-class LeagueService {    
-    
+class LeagueService {
+
     /**
      * Sets the match schedule.
      * Match schedule will be given in the following form:
@@ -37,7 +37,7 @@ class LeagueService {
      * ]
      * 
      * @param {Array} matches List of matches.
-     */    
+     */
     setMatches(matches) {
         this.matches = matches;
     }
@@ -48,6 +48,7 @@ class LeagueService {
      * @returns {Array} List of matches.
      */
     getMatches() {
+        console.log(this.matches);
         return this.matches;
     }
 
@@ -66,8 +67,88 @@ class LeagueService {
      * 
      * @returns {Array} List of teams representing the leaderboard.
      */
-    getLeaderboard() {}
-    
+    getLeaderboard(arr = []) {
+        /**
+         * [
+    {
+        "matchDate": 1743166597000,
+        "stadium": "Maracanã",
+        "homeTeam": "Brazil",
+        "awayTeam": "Serbia",
+        "matchPlayed": true,
+        "homeTeamScore": 1,
+        "awayTeamScore": 0
+    },
+    {
+        "matchDate": 1743166597000,
+        "stadium": "Stade de Suisse",
+        "homeTeam": "Switzerland",
+        "awayTeam": "Serbia",
+        "matchPlayed": true,
+        "homeTeamScore": 2,
+        "awayTeamScore": 2
+    },
+        /********************
+         * homeTeamScore === awayTeamScore 
+         *   ? draw 
+         *   : homeTeamScore > awayTeamScore
+         *     ? home
+         *     : away
+         */
+
+
+
+        /******************************
+         * Object map {
+         *  "country": { results },
+         *  "Brazil": {win: 1, draw: 1},
+         * }
+         */
+        const results = {};
+        const resultsTemplate = {
+            matchPlayed: 0,
+            goalsFor: 0,
+            goalsAgainst: 0,
+            points: 0,
+        }
+        const matches = this.matches;
+        for (let match of matches) {
+            const { homeTeam, awayTeam, homeTeamScore, awayTeamScore } = match;
+
+            // Hydrate state
+            if (!results[homeTeam]) {
+                results[homeTeam] = {...resultsTemplate};
+            }
+            results[homeTeam]["matchPlayed"] += 1;
+            results[homeTeam]["goalsFor"] += homeTeamScore;
+            results[homeTeam]["goalsAgainst"] += awayTeamScore;
+
+            if (!results[awayTeam]) {
+                results[awayTeam] = {...resultsTemplate};
+            }
+            results[awayTeam]["matchPlayed"] += 1;
+            results[awayTeam]["goalsFor"] += awayTeamScore;
+            results[awayTeam]["goalsAgainst"] += homeTeamScore;
+
+
+
+            if (homeTeamScore === awayTeamScore) {
+                results[homeTeam]["points"] += 1
+                results[awayTeam]["points"] += 1
+
+            } else if (homeTeamScore > awayTeamScore) {
+                results[homeTeam]["points"] += 3
+            } else {
+                results[awayTeam]["points"] += 3
+            }
+            console.log(match);
+
+        }
+        console.log(results)
+        return results;
+
+    }
+
     /**
      * Asynchronic function to fetch the data from the server and set the matches.
      */
@@ -77,8 +158,8 @@ class LeagueService {
                 Authorization: `Bearer ${token}`
             }
         })
-        this.setMatches(response.data.matches); 
-    }    
+        this.setMatches(response.data.matches);
+    }
 }
 
 export default LeagueService;

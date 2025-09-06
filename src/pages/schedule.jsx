@@ -4,29 +4,39 @@ import LeagueService from "../services/LeagueService";
 
 export default function Schedule() {
     const accessToken = useAuthContext();
+    const [league, setLeague] = useState(null);
     const [matches, setMatches] = useState([]);
+    const [leaderboard, setLeaderboard] = useState({});
 
     useEffect(() => {
-        if (accessToken)
+        if (accessToken) {
             loadData();
+        }
+
     }, [accessToken])
+
+    // useEffect(() => {
+
+    // }, [league])
 
 
     async function loadData() {
-        if (matches.length > 0) return;
+        if (league) return;
         const newLeague = new LeagueService();
+        setLeague(newLeague);
         await newLeague.fetchData(accessToken);
-        console.log(newLeague.getMatches(), Array.isArray(newLeague.getMatches()));
         setMatches(newLeague.getMatches());
+        setLeaderboard({ ...newLeague.getLeaderboard() });
+
     }
 
-
-
-    const displayMatches = () => {
-        console.log(matches);
+    async function getLeaderboards() {
+        // league.getMatches();
     }
+
     return (
         <div className="">
+            <button onClick={getLeaderboards}>hello</button>
             <table>
                 <thead>
                     <tr>
@@ -37,7 +47,7 @@ export default function Schedule() {
                     </tr>
                 </thead>
                 <tbody>
-                    {matches.map((match, i) => (
+                    {matches?.map((match, i) => (
                         <tr key={"match_" + i}>
                             <td>{new Date(match.matchDate).toDateString()}</td>
                             <td>{match.stadium}</td>
@@ -45,6 +55,30 @@ export default function Schedule() {
                             <td>{match.awayTeamScore} {match.awayTeam} </td>
                         </tr>
                     ))}
+                </tbody>
+            </table>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Team Name</th>
+                        <th>MP</th>
+                        <th>GF</th>
+                        <th>GA</th>
+                        <th>Points</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {Object.keys(leaderboard).length > 0 && Object.keys(leaderboard).map(
+                        (team, i) => (
+                            <tr key={"team_"+i}>
+                                <td>{team}</td>
+                                <td>{leaderboard[team]["matchPlayed"]}</td>
+                                <td>{leaderboard[team]["goalsFor"]}</td>
+                                <td>{leaderboard[team]["goalsAgainst"]}</td>
+                                <td>{leaderboard[team]["points"]}</td>
+                            </tr>
+                        )
+                    )}
                 </tbody>
             </table>
         </div>
