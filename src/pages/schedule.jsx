@@ -6,7 +6,7 @@ export default function Schedule() {
     const accessToken = useAuthContext();
     const [league, setLeague] = useState(null);
     const [matches, setMatches] = useState([]);
-    const [leaderboard, setLeaderboard] = useState({});
+    const [leaderboard, setLeaderboard] = useState([]);
 
     useEffect(() => {
         if (accessToken) {
@@ -26,7 +26,7 @@ export default function Schedule() {
         setLeague(newLeague);
         await newLeague.fetchData(accessToken);
         setMatches(newLeague.getMatches());
-        setLeaderboard({ ...newLeague.getLeaderboard() });
+        setLeaderboard([ ...newLeague.getLeaderboard() ]);
 
     }
 
@@ -64,18 +64,20 @@ export default function Schedule() {
                         <th>MP</th>
                         <th>GF</th>
                         <th>GA</th>
+                        <th>GD</th>
                         <th>Points</th>
                     </tr>
                 </thead>
                 <tbody>
-                    {Object.keys(leaderboard).length > 0 && Object.keys(leaderboard).map(
+                    {leaderboard.length > 0 && leaderboard.map(
                         (team, i) => (
-                            <tr key={"team_"+i}>
-                                <td>{team}</td>
-                                <td>{leaderboard[team]["matchPlayed"]}</td>
-                                <td>{leaderboard[team]["goalsFor"]}</td>
-                                <td>{leaderboard[team]["goalsAgainst"]}</td>
-                                <td>{leaderboard[team]["points"]}</td>
+                            <tr key={"team_" + i}>
+                                <td>{team.teamName}</td>
+                                <td>{team.matchPlayed}</td>
+                                <td>{team.goalsFor}</td>
+                                <td>{team.goalsAgainst}</td>
+                                <td>{team.goalsFor - team.goalsAgainst}</td>
+                                <td>{team.points}</td>
                             </tr>
                         )
                     )}
