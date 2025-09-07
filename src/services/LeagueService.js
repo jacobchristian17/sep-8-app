@@ -68,109 +68,12 @@ class LeagueService {
      * @returns {Array} List of teams representing the leaderboard.
      */
     getLeaderboard() {
-        const results = {};
-        const resultsTemplate = {
-            matchPlayed: 0,
-            goalsFor: 0,
-            goalsAgainst: 0,
-            points: 0,
-            teamName: "",
-        }
-        const matches = this.matches;
-        for (let match of matches) {
-            const { homeTeam, awayTeam, homeTeamScore, awayTeamScore, matchPlayed } = match;
-            if (!matchPlayed) continue;
+        const results = this.#generateResult();
 
-            if (!results[homeTeam]) {
-                results[homeTeam] = { ...resultsTemplate };
-            }
-            results[homeTeam]["matchPlayed"] += 1;
-            results[homeTeam]["name"] = homeTeam;
-            results[homeTeam]["goalsFor"] += homeTeamScore;
-            results[homeTeam]["goalsAgainst"] += awayTeamScore;
-
-            if (!results[awayTeam]) {
-                results[awayTeam] = { ...resultsTemplate };
-            }
-            results[awayTeam]["matchPlayed"] += 1;
-            results[awayTeam]["name"] = awayTeam;
-            results[awayTeam]["goalsFor"] += awayTeamScore;
-            results[awayTeam]["goalsAgainst"] += homeTeamScore;
+        const sorted = this.#sortLeaderboard(results);
 
 
-
-            if (homeTeamScore === awayTeamScore) {
-                results[homeTeam]["points"] += 1
-                results[awayTeam]["points"] += 1
-
-            } else if (homeTeamScore > awayTeamScore) {
-                results[homeTeam]["points"] += 3
-            } else {
-                results[awayTeam]["points"] += 3
-            }
-
-        }
-
-        const teams = Object.values(results)
-            .map(t => ({
-                ...t,
-                goalDiff: (t.goalsFor ?? 0) - (t.goalsAgainst ?? 0)
-            }))
-        const buckets = new Map();
-        for (const team of teams) {
-            if (!buckets.has(team.points))
-                buckets.set(team.points, []);
-            buckets.get(team.points).push(team)
-        }
-        const pointTotalsDescending = [...buckets.keys()].sort((a, b) => b - a)
-
-        const computeH2HPoints = (subset) => {
-            if (!matches) return Object.fromEntries(subset.map(
-                n => [n, 0]
-            ))
-            const set = new Set(subset);
-            const h2h = Object.fromEntries(subset.map((n) => [n, 0]))
-            const pointsFrom = (a, b) => (a > b ? [3, 0] : a < b ? [0, 3] : [1, 1])
-
-            for (const match of matches) {
-                if (!match.matchPlayed) continue;
-                const { homeTeam, awayTeam, homeTeamScore, awayTeamScore } = match
-                if (set.has(homeTeam) && set.has(awayTeam)) {
-                    const [pH, pA] = pointsFrom(homeTeamScore, awayTeamScore);
-                    h2h[homeTeam] += pH
-                    h2h[awayTeam] += pA;
-                }
-            }
-
-            return h2h;
-        }
-
-        let sorted = [];
-        for (const points of pointTotalsDescending) {
-            const bucket = buckets.get(points);
-            if (bucket.length === 1) {
-                sorted.push(bucket[0]);
-                continue
-            }
-
-            const names = bucket.map(t => t.teamName);
-            const head2Head = computeH2HPoints(names);
-
-            bucket.sort((a, b) => {
-                const byH2H = (head2Head[b.name] ?? 0) - (head2Head[a.name] ?? 0);
-                if (byH2H !== 0) return byH2H;
-
-                const byGD = b.goalDiff - a.goalDiff;
-                if (byGD !== 0) return byGD;
-
-                const byGF = b.goalsFor - a.goalsFor;
-                if (!byGF !== 0) return byGF;
-
-                return a.name.localeCompare(b.name);
-            })
-            sorted.push(...bucket)
-        }
-
+        // Final output form
         const finalizedOutput = sorted.map((t) => ({
             teamName: t.name,
             matchesPlayed: t.matchPlayed,
@@ -193,6 +96,126 @@ class LeagueService {
             }
         })
         this.setMatches(response.data.matches);
+    }
+
+    /**
+     * Factory method that hydrates and computes for the results based on data from mock server
+     * @returns {Object} An object containing {teamName: stats} value pair
+     */
+    #generateResult() {
+        const result = {};
+        const resultsTemplate = {
+            matchPlayed: 0,
+            goalsFor: 0,
+            goalsAgainst: 0,
+            points: 0,
+            teamName: "",
+        }
+        const matches = this.matches;
+        for (let match of matches) {
+            const { homeTeam, awayTeam, homeTeamScore, awayTeamScore, matchPlayed } = match;
+            if (!matchPlayed) continue;
+
+            if (!result[homeTeam]) {
+                result[homeTeam] = { ...resultsTemplate };
+            }
+            result[homeTeam]["matchPlayed"] += 1;
+            result[homeTeam]["name"] = homeTeam;
+            result[homeTeam]["goalsFor"] += homeTeamScore;
+            result[homeTeam]["goalsAgainst"] += awayTeamScore;
+
+            if (!result[awayTeam]) {
+                result[awayTeam] = { ...resultsTemplate };
+            }
+            result[awayTeam]["matchPlayed"] += 1;
+            result[awayTeam]["name"] = awayTeam;
+            result[awayTeam]["goalsFor"] += awayTeamScore;
+            result[awayTeam]["goalsAgainst"] += homeTeamScore;
+
+
+
+            if (homeTeamScore === awayTeamScore) {
+                result[homeTeam]["points"] += 1
+                result[awayTeam]["points"] += 1
+
+            } else if (homeTeamScore > awayTeamScore) {
+                result[homeTeam]["points"] += 3
+            } else {
+                result[awayTeam]["points"] += 3
+            }
+
+        }
+
+        return result;
+    }
+
+    /**
+     * 
+     * @param {Object} result contains the data to be sorted and transformed
+     * @returns Array of the sorted object by rules of this exam
+     */
+    #sortLeaderboard(result) {
+        const teams = Object.values(result)
+            .map(t => ({
+                ...t,
+                goalDiff: (t.goalsFor ?? 0) - (t.goalsAgainst ?? 0)
+            }))
+        const buckets = new Map();
+        for (const team of teams) {
+            if (!buckets.has(team.points))
+                buckets.set(team.points, []);
+            buckets.get(team.points).push(team)
+        }
+        const pointTotalsDescending = [...buckets.keys()].sort((a, b) => b - a)
+
+        const computeH2HPoints = (subset) => {
+            if (!this.matches) return Object.fromEntries(subset.map(
+                n => [n, 0]
+            ))
+            const set = new Set(subset);
+            const h2h = Object.fromEntries(subset.map((n) => [n, 0]))
+            const pointsFrom = (a, b) => (a > b ? [3, 0] : a < b ? [0, 3] : [1, 1])
+
+            for (const match of this.matches) {
+                if (!match.matchPlayed) continue;
+                const { homeTeam, awayTeam, homeTeamScore, awayTeamScore } = match
+                if (set.has(homeTeam) && set.has(awayTeam)) {
+                    const [pH, pA] = pointsFrom(homeTeamScore, awayTeamScore);
+                    h2h[homeTeam] += pH
+                    h2h[awayTeam] += pA;
+                }
+            }
+
+            return h2h;
+        }
+
+        let sorted = [];
+        for (const points of pointTotalsDescending) {
+            const bucket = buckets.get(points);
+            if (bucket.length === 1) {
+                sorted.push(bucket[0]);
+                continue
+            }
+
+            const names = bucket.map(t => t.name);
+            const head2Head = computeH2HPoints(names);
+
+            bucket.sort((a, b) => {
+                const byH2H = (head2Head[b.name] ?? 0) - (head2Head[a.name] ?? 0);
+                if (byH2H !== 0) return byH2H;
+
+                const byGD = b.goalDiff - a.goalDiff;
+                if (byGD !== 0) return byGD;
+
+                const byGF = b.goalsFor - a.goalsFor;
+                if (!byGF !== 0) return byGF;
+
+                return a.name.localeCompare(b.name);
+            })
+            sorted.push(...bucket)
+        }
+
+        return sorted;
     }
 }
 

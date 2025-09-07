@@ -6,7 +6,6 @@ export default function Schedule() {
     const accessToken = useAuthContext();
     const [league, setLeague] = useState(null);
     const [matches, setMatches] = useState([]);
-    const [leaderboard, setLeaderboard] = useState([]);
 
     useEffect(() => {
         if (accessToken) {
@@ -15,10 +14,6 @@ export default function Schedule() {
 
     }, [accessToken])
 
-    // useEffect(() => {
-
-    // }, [league])
-
 
     async function loadData() {
         if (league) return;
@@ -26,7 +21,6 @@ export default function Schedule() {
         setLeague(newLeague);
         await newLeague.fetchData(accessToken);
         setMatches(newLeague.getMatches());
-        setLeaderboard([ ...newLeague.getLeaderboard() ]);
 
     }
 
@@ -55,32 +49,6 @@ export default function Schedule() {
                             <td>{match.awayTeamScore} {match.awayTeam} </td>
                         </tr>
                     ))}
-                </tbody>
-            </table>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Team Name</th>
-                        <th>MP</th>
-                        <th>GF</th>
-                        <th>GA</th>
-                        <th>GD</th>
-                        <th>Points</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {leaderboard.length > 0 && leaderboard.map(
-                        (team, i) => (
-                            <tr key={"team_" + i}>
-                                <td>{team.teamName}</td>
-                                <td>{team.matchPlayed}</td>
-                                <td>{team.goalsFor}</td>
-                                <td>{team.goalsAgainst}</td>
-                                <td>{team.goalsFor - team.goalsAgainst}</td>
-                                <td>{team.points}</td>
-                            </tr>
-                        )
-                    )}
                 </tbody>
             </table>
         </div>
