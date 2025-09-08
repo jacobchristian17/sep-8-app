@@ -24,29 +24,50 @@ export default function Schedule() {
 
     }
 
-    async function getLeaderboards() {
-        // league.getMatches();
+    function formatDate(dt) {
+        const date = new Date(dt);
+        const day = date.getDate();
+        const month = date.getMonth() + 1; //month index starts with 0
+        const year = date.getFullYear();
+        const hh = String(date.getHours()).padStart(2, "0");
+        const mm = String(date.getMinutes()).padStart(2, "0");
+        return `${day}.${month}.${year} ${hh}:${mm}`
     }
 
     return (
-        <div className="">
-            <button onClick={getLeaderboards}>hello</button>
+        <div className="schedule-container">
+            <h1>League Schedule</h1>
             <table>
                 <thead>
                     <tr>
-                        <th>Date/Time</th>
-                        <th>Stadium</th>
-                        <th>Home Team</th>
+                        <th className="hide-mobile">Date/Time</th>
+                        <th className="hide-tablet">Stadium</th>
+                        <th className="align-right">Home Team</th>
+                        <th className="score"></th>
                         <th>Away Team</th>
                     </tr>
                 </thead>
                 <tbody>
                     {matches?.map((match, i) => (
                         <tr key={"match_" + i}>
-                            <td>{new Date(match.matchDate).toDateString()}</td>
-                            <td>{match.stadium}</td>
-                            <td>{match.homeTeam} {match.homeTeamScore}  : </td>
-                            <td>{match.awayTeamScore} {match.awayTeam} </td>
+                            <td className="hide-mobile">{formatDate(match.matchDate)}</td>
+                            <td className="hide-tablet">{match.stadium}</td>
+                            <td className="bold">
+                                <div className="team-container">
+                                    {match.homeTeam}
+                                    <img className="country-flag" src={`https://flagsapi.codeaid.io/${match.homeTeam}.png`} alt={match.homeTeam + " Flag icon"} />
+
+                                </div>
+                            </td>
+                            <td className="bold score">
+                                {match.homeTeamScore}  : {match.awayTeamScore}
+                            </td>
+                            <td className="bold">
+                                <div className="team-container away">
+                                    <img className="country-flag" src={`https://flagsapi.codeaid.io/${match.awayTeam}.png`} alt={match.homeTeam + " Flag icon"} />
+                                    {match.awayTeam}
+                                </div>
+                            </td>
                         </tr>
                     ))}
                 </tbody>
