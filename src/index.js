@@ -5,6 +5,7 @@ import './index.css';
 import App from './App';
 import reportWebVitals from './reportWebVitals';
 import { AuthProvider } from './context/AuthContext';
+import { APIProvider } from './context/APIContext';
 
 const container = document.getElementById('root');
 const root = createRoot(container);
@@ -13,7 +14,9 @@ root.render(
   <Router>
     <React.StrictMode>
       <AuthProvider>
-        <App />
+        <APIProvider>
+          <App />
+        </APIProvider>
       </AuthProvider>
     </React.StrictMode>
   </Router>

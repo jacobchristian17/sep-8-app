@@ -53,6 +53,14 @@ footer {
   justify-content: end;
   align-items: center;
   height: 40px;
+  /* padding: 0 40px; */
+
+
+  position: fixed;
+  bottom: 0;
+  width: 100%;
+}
+footer * {
   padding: 0 40px;
 }
 

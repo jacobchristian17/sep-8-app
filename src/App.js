@@ -6,9 +6,10 @@ import ErrorNotFound from './pages/error_not_found';
 import FutbolLogo from "./assets/futbol.svg";
 import CalendarLogo from "./assets/calendar.svg";
 import TrophyLogo from "./assets/trophy.svg";
+import { useAPIContext } from './context/APIContext';
 
 function App() {
-
+  const APIVersion = useAPIContext();
   return (
     <div className="app">
       <nav>
@@ -38,7 +39,7 @@ function App() {
       </Routes>
 
       <footer>
-        API Version 1.0
+        <div>API Version: {APIVersion}</div>
       </footer>
     </div>
   );
