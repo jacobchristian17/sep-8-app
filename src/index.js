@@ -13,11 +13,11 @@ const root = createRoot(container);
 root.render(
   <Router>
     <React.StrictMode>
-      <AuthProvider>
-        <APIProvider>
+      <APIProvider>
+        <AuthProvider>
           <App />
-        </APIProvider>
-      </AuthProvider>
+        </AuthProvider>
+      </APIProvider>
     </React.StrictMode>
   </Router>
 );

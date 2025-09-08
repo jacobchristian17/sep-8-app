@@ -7,9 +7,13 @@ import FutbolLogo from "./assets/futbol.svg";
 import CalendarLogo from "./assets/calendar.svg";
 import TrophyLogo from "./assets/trophy.svg";
 import { useAPIContext } from './context/APIContext';
+import LoadingIndicator from './pages/loading';
 
 function App() {
-  const APIVersion = useAPIContext();
+  const {
+    APIVersion,
+    isLoading,
+  } = useAPIContext();
   return (
     <div className="app">
       <nav>
@@ -30,6 +34,7 @@ function App() {
         </div>
       </nav>
 
+      <LoadingIndicator />
 
       <Routes>
         <Route path="/" element={<Schedule />} />

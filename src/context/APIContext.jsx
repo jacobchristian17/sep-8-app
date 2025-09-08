@@ -3,8 +3,10 @@ import { createContext, useContext, useEffect, useState } from "react";
 
 export const APIContext = createContext({});
 
-export function APIProvider({children}) {
+export function APIProvider({ children }) {
     const [APIVersion, setAPIVersion] = useState("");
+    const [isLoading, setIsLoading] = useState(false); //default false
+
 
     useEffect(() => {
         if (!APIVersion) getAndSetToken();
@@ -16,8 +18,18 @@ export function APIProvider({children}) {
         setAPIVersion(data.version)
     }
 
+    function toggleLoading() {
+        setIsLoading(prev => !prev);
+    }
+
+    const context = {
+        APIVersion,
+        isLoading,
+        toggleLoading
+    }
+
     return (
-        <APIContext.Provider value={APIVersion}>
+        <APIContext.Provider value={context}>
             {children}
         </APIContext.Provider>
     )

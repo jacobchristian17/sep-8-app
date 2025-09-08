@@ -16,6 +16,15 @@
   --bg-theader: #E4EDF2;
   --bg-table-even: #F6F7F7;
   --bg-footer: #F6F7F7;
+
+  --height-header: 60px;
+  --height-footer: 40px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
 body {
@@ -25,21 +34,29 @@ body {
   font-family: sans-serif;
 }
 
-html, body, #root {
-  height: 100%
+html,
+body,
+#root {
+  height: 100%;
 }
 
 .app {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
+  position: relative;
+}
+
+nav,
+footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  z-index: 100;
 }
 
 nav {
   display: flex;
   justify-content: space-between;
   background: var(--bg-page);
-  height: 60px;
+  height: var(--height-header);
   padding: 0 40px;
   color: var(--color-menu);
 }
@@ -52,14 +69,11 @@ footer {
   display: flex;
   justify-content: end;
   align-items: center;
-  height: 40px;
-  /* padding: 0 40px; */
-
-
-  position: fixed;
-  bottom: 0;
+  height: var(--height-footer);
   width: 100%;
+  bottom: 0;
 }
+
 footer * {
   padding: 0 40px;
 }
@@ -165,11 +179,17 @@ tr:nth-child(even) {
 
 
 .page-container {
-  width: 100%;
+  height: 100%;
+  padding-top: var(--height-header);
+
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
+}
+.page-container.fill-page {
+  height: 100vh;
+  padding-top: initial;
 }
 
 .date-time {
@@ -209,6 +229,36 @@ tr:nth-child(even) {
   color: var(--color-menu);
 
 }
-.hero-logo img{
+
+.hero-logo img {
   height: 30px;
+}
+
+.error {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.error-img {
+  width: 40vw;
+  height: auto;
+}
+
+
+/* Loading spinner */
+.loading-spinner {
+  width: 50px;
+  height: 50px;
+  border: 3px solid var(--bg-theader);
+  border-top: 3px solid var(--bg-page);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg);}
+  100% { transform: rotate(360deg);}
 }

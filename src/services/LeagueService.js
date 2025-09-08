@@ -48,7 +48,6 @@ class LeagueService {
      * @returns {Array} List of matches.
      */
     getMatches() {
-        console.log(this.matches);
         return this.matches;
     }
 
