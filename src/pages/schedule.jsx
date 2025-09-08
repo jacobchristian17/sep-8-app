@@ -41,7 +41,7 @@ export default function Schedule() {
     }
 
     return (
-        <div className="schedule-container">
+        <div className="page-container">
             <h1>League Schedule</h1>
             <table>
                 <thead>

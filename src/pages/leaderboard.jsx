@@ -20,33 +20,34 @@ export default function Leaderboard() {
         const newLeague = new LeagueService();
         setLeague(newLeague);
         await newLeague.fetchData(accessToken);
-        setLeaderboard([ ...newLeague.getLeaderboard() ]);
+        setLeaderboard([...newLeague.getLeaderboard()]);
 
     }
 
     return (
-        <div className="">
+        <div className="page-container">
+            <h1>League Standings</h1>
             <table>
                 <thead>
                     <tr>
                         <th>Team Name</th>
-                        <th>MP</th>
-                        <th>GF</th>
-                        <th>GA</th>
-                        <th>GD</th>
-                        <th>Points</th>
+                        <th className="align-center">MP</th>
+                        <th className="align-center">GF</th>
+                        <th className="align-center">GA</th>
+                        <th className="show-mobile">GD</th>
+                        <th className="align-center">Points</th>
                     </tr>
                 </thead>
                 <tbody>
                     {leaderboard.length > 0 && leaderboard.map(
                         (team, i) => (
                             <tr key={"team_" + i}>
-                                <td>{team.teamName}</td>
-                                <td>{team.matchesPlayed}</td>
-                                <td>{team.goalsFor}</td>
-                                <td>{team.goalsAgainst}</td>
-                                <td>{team.goalsFor - team.goalsAgainst}</td>
-                                <td>{team.points}</td>
+                                <td className="bold team-container away align-left"><img className="country-flag" src={`https://flagsapi.codeaid.io/${team.teamName}.png`} alt={team.teamName + " Flag icon"} /> {team.teamName}</td>
+                                <td className="align-center">{team.matchesPlayed}</td>
+                                <td className="align-center">{team.goalsFor}</td>
+                                <td className="align-center">{team.goalsAgainst}</td>
+                                <td className="show-mobile align-center">{team.goalsFor - team.goalsAgainst}</td>
+                                <td className="align-center bold points">{team.points}</td>
                             </tr>
                         )
                     )}
