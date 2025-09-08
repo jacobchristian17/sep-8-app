@@ -31,7 +31,13 @@ export default function Schedule() {
         const year = date.getFullYear();
         const hh = String(date.getHours()).padStart(2, "0");
         const mm = String(date.getMinutes()).padStart(2, "0");
-        return `${day}.${month}.${year} ${hh}:${mm}`
+        // return `${day}.${month}.${year} ${hh}:${mm}`
+        return (
+            <>
+                <span>{`${day}.${month}.${year}`}</span> <br/>
+                <span>{`${hh}:${mm}`}</span>
+            </>
+        )
     }
 
     return (
@@ -40,7 +46,7 @@ export default function Schedule() {
             <table>
                 <thead>
                     <tr>
-                        <th className="hide-mobile">Date/Time</th>
+                        <th className="hide-mobile align-right date-time">Date/Time</th>
                         <th className="hide-tablet">Stadium</th>
                         <th className="align-right">Home Team</th>
                         <th className="score"></th>
@@ -50,7 +56,7 @@ export default function Schedule() {
                 <tbody>
                     {matches?.map((match, i) => (
                         <tr key={"match_" + i}>
-                            <td className="hide-mobile">{formatDate(match.matchDate)}</td>
+                            <td className="hide-mobile align-right date-time">{formatDate(match.matchDate)}</td>
                             <td className="hide-tablet">{match.stadium}</td>
                             <td className="bold">
                                 <div className="team-container">

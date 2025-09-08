@@ -113,3 +113,6 @@ tr:nth-child(even) {
   justify-content: center;
   align-items: center;
 }
+.date-time {
+  width: 65px;
+}
