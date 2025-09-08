@@ -32,9 +32,9 @@ export default function Leaderboard() {
                     <tr>
                         <th>Team Name</th>
                         <th className="align-center">MP</th>
-                        <th className="align-center">GF</th>
-                        <th className="align-center">GA</th>
-                        <th className="show-mobile">GD</th>
+                        <th className="align-center hide-mobile">GF</th>
+                        <th className="align-center hide-mobile">GA</th>
+                        <th className="show-mobile align-center">GD</th>
                         <th className="align-center">Points</th>
                     </tr>
                 </thead>
@@ -44,8 +44,8 @@ export default function Leaderboard() {
                             <tr key={"team_" + i}>
                                 <td className="bold team-container away align-left"><img className="country-flag" src={`https://flagsapi.codeaid.io/${team.teamName}.png`} alt={team.teamName + " Flag icon"} /> {team.teamName}</td>
                                 <td className="align-center">{team.matchesPlayed}</td>
-                                <td className="align-center">{team.goalsFor}</td>
-                                <td className="align-center">{team.goalsAgainst}</td>
+                                <td className="align-center hide-mobile">{team.goalsFor}</td>
+                                <td className="align-center hide-mobile">{team.goalsAgainst}</td>
                                 <td className="show-mobile align-center">{team.goalsFor - team.goalsAgainst}</td>
                                 <td className="align-center bold points">{team.points}</td>
                             </tr>

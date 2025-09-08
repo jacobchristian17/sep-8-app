@@ -118,7 +118,7 @@ tr:nth-child(even) {
     display: none;
   }
   .show-mobile {
-    display: contents;
+    display: table-cell;
   }
 }
 
