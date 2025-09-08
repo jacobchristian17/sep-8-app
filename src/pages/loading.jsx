@@ -1,8 +1,7 @@
-import { useContext } from "react"
-import { APIContext } from "../context/APIContext"
+import { useAPIContext } from "../context/APIContext";
 
 export default function LoadingIndicator() {
-    const { isLoading } = useContext(APIContext);
+    const { isLoading } = useAPIContext();
     return isLoading ?
         <div className="page-container fill-page loading-indicator">
             <div className="loading-spinner">

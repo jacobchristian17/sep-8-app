@@ -12,7 +12,6 @@ import LoadingIndicator from './pages/loading';
 function App() {
   const {
     APIVersion,
-    isLoading,
   } = useAPIContext();
   return (
     <div className="app">

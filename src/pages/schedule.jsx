@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import { useAuthContext } from "../context/AuthContext"
 import LeagueService from "../services/LeagueService";
+import { useAPIContext } from "../context/APIContext";
 
 export default function Schedule() {
     const accessToken = useAuthContext();
+    const { toggleLoading } = useAPIContext();
     const [league, setLeague] = useState(null);
     const [matches, setMatches] = useState([]);
 
@@ -11,16 +13,21 @@ export default function Schedule() {
         if (accessToken) {
             loadData();
         }
-
     }, [accessToken])
 
 
     async function loadData() {
         if (league) return;
-        const newLeague = new LeagueService();
-        setLeague(newLeague);
-        await newLeague.fetchData(accessToken);
-        setMatches(newLeague.getMatches());
+        toggleLoading();
+        try {
+            const newLeague = new LeagueService();
+            setLeague(newLeague);
+            await newLeague.fetchData(accessToken);
+            setMatches(newLeague.getMatches());
+        } catch (error) {
+            alert(error);
+        }
+        toggleLoading();
 
     }
 
@@ -34,7 +41,7 @@ export default function Schedule() {
         // return `${day}.${month}.${year} ${hh}:${mm}`
         return (
             <>
-                <span>{`${day}.${month}.${year}`}</span> <br/>
+                <span>{`${day}.${month}.${year}`}</span> <br />
                 <span>{`${hh}:${mm}`}</span>
             </>
         )

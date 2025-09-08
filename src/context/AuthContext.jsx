@@ -1,12 +1,12 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import { APIContext } from "./APIContext";
+import { useAPIContext } from "./APIContext";
 
 
 export const AuthContext = createContext({});
 
 export function AuthProvider({ children }) {
+    const { toggleLoading } = useAPIContext();
     const [accessToken, setAccessToken] = useState("");
-    const { toggleLoading } = useContext(APIContext);
 
     useEffect(() => {
         if (!accessToken) getAndSetToken();

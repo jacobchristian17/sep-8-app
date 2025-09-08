@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import { useAuthContext } from "../context/AuthContext"
 import LeagueService from "../services/LeagueService";
+import { useAPIContext } from "../context/APIContext";
 
 export default function Leaderboard() {
     const accessToken = useAuthContext();
+    const { toggleLoading } = useAPIContext();
     const [league, setLeague] = useState(null);
     const [leaderboard, setLeaderboard] = useState([]);
 
@@ -17,10 +19,16 @@ export default function Leaderboard() {
 
     async function loadData() {
         if (league) return;
-        const newLeague = new LeagueService();
-        setLeague(newLeague);
-        await newLeague.fetchData(accessToken);
-        setLeaderboard([...newLeague.getLeaderboard()]);
+        toggleLoading();
+        try {
+            const newLeague = new LeagueService();
+            setLeague(newLeague);
+            await newLeague.fetchData(accessToken);
+            setLeaderboard([...newLeague.getLeaderboard()]);
+        } catch (error) {
+            alert(error);
+        }
+        toggleLoading();
 
     }
 
